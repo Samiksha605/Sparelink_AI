@@ -1,0 +1,13 @@
+@"
+venv/
+.venv/
+__pycache__/
+*.pyc
+.cache/
+huggingface/
+models/
+.env
+.vscode/
+.DS_Store
+Thumbs.db
+"@ | Set-Content .gitignore
