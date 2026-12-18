@@ -1,6 +1,17 @@
-node_modules/
+﻿node_modules/
 .env
 uploads/*
 !uploads/.gitkeep
-# Local test files
 sparelink-inventory-template.csv
+
+# Python / AI module
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.Python
+
+# Local environment and editor files
+.env.*
+!.env.example
