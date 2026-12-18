@@ -1,28 +1,44 @@
+# SpareLink AI – Member 4
 
-# SpareLink AI – Member 3
+### Frontend Development and User Interface for the SpareLink AI Project
 
-AI Image Recognition and Smart Spare Part Matching
-for the SpareLink Hackathon Project.
+## Overview
+This module focuses on the frontend development of the SpareLink AI application. It provides a user-friendly interface that allows users to interact with the system, upload spare-part images, and view AI-based spare-part recognition and matching results.
 
 ## Features
-
-- AI-based spare part image recognition using CLIP.
-- Image upload through FastAPI.
-- Spare part category prediction.
-- Smart inventory matching.
-- Part number matching.
-- Stock availability checking.
-- Supplier information in matching results.
+- User-friendly and responsive web interface.
+- Spare-part image upload interface.
+- Display of uploaded images.
+- Integration with the AI backend.
+- Display of spare-part recognition results.
+- Display of matching spare parts.
+- Inventory and stock availability display.
+- Clean and interactive user experience.
 
 ## Technologies Used
+- HTML
+- CSS
+- JavaScript
+- React.js
+- Vite
 
-- Python
-- PyTorch
-- Hugging Face Transformers
-- CLIP
-- FastAPI
-- Pillow
-- Uvicorn
+## Project Structure
+```text
+vite-project/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   ├── App.jsx
+│   ├── App.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+├── package-lock.json
+└── README.md
+```
 
 ## Installation
 
@@ -32,35 +48,38 @@ Clone the repository:
 git clone YOUR_REPOSITORY_URL
 ```
 
+Navigate to the project folder:
+
+```bash
+cd vite-project
+```
+
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+npm install
 ```
 
-## Run the application
+## Run the Application
+
+Start the development server:
 
 ```bash
-uvicorn main:app --reload --port 8000
+npm run dev
 ```
 
-Open API documentation:
+Open the local URL displayed in the terminal (usually `http://localhost:5173`).
 
-http://127.0.0.1:8000/docs
-
-## API Endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | / | Home |
-| GET | /health | Health check |
-| POST | /api/image-search | AI image search |
-| POST | /api/match-parts | Smart matching |
-
-## Project Role
-
-Member 3 – AI & Smart Search Developer
+## Role and Responsibilities – Member 4
+- Frontend development using React.js.
+- Designing the application interface.
+- Implementing image upload functionality.
+- Creating user interaction components.
+- Displaying AI recognition and matching results.
+- Integrating the frontend with the backend API.
+- Improving usability and responsiveness.
 
 ## Project
+**SpareLink AI – AI Image Recognition and Smart Spare Part Matching**
 
-SpareLink – Industrial Spare Parts Discovery Platform
+**Team Contribution:** Member 4 – Frontend Development
