@@ -1,0 +1,8 @@
+.live {max-width:1180px;margin:auto;padding:1rem;color:#14294b}
+.live h2 {font-size:1.3rem;font-weight:bold;margin:1rem 0}
+.live article {background:white;border:1px solid #dae3ef;border-radius:12px;padding:1rem;margin:.6rem 0;overflow-wrap:anywhere}
+.live button,.live a {background:#1648a2;color:white;padding:.5rem .8rem;border-radius:8px;margin:.2rem;cursor:pointer}
+.live button:disabled {opacity:.55}
+.live input,.live select {border:1px solid #bac8dc;border-radius:6px;padding:.5rem;margin:.2rem;max-width:100%}
+.live [role=alert] {color:#ae1631}
+form.live {width:min(94vw,420px)}

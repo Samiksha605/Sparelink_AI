@@ -1,3 +1,5 @@
+For the integrated React and Express application, see [deployment and testing](DEPLOYMENT.md).
+
 # SpareLink AI – Member 4
 
 ### Frontend Development and User Interface for the SpareLink AI Project

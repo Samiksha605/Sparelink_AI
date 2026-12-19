@@ -1,14 +1,40 @@
 {
-  "name": "vite-project",
-  "version": "0.0.0",
-  "private": true,
-  "type": "module",
+  "name": "sparelink-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "server.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "start": "node server.js",
+    "dev": "npm --prefix frontend run dev",
+    "test": "node --test tests",
+    "build": "npm --prefix frontend run build",
+    "preview": "node server.js",
+    "dev:api": "nodemon server.js",
+    "smoke": "node smoke.cjs",
+    "smoke:browser": "node smoke.cjs --browser"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.4"
   },
   "devDependencies": {
+    "mongodb-memory-server-core": "^10.4.3",
+    "nodemon": "^3.1.14",
+    "playwright-core": "^1.66.1",
     "vite": "^8.4.3"
   }
 }

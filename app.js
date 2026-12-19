@@ -25,6 +25,15 @@ const env = getEnvConfig();
 app.disable("x-powered-by");
 app.use(
     helmet({
+        contentSecurityPolicy: {
+            directives: {
+                "worker-src": ["'self'", "blob:"],
+                "script-src": ["'self'", "'wasm-unsafe-eval'", "https://cdn.jsdelivr.net"],
+                "connect-src": ["'self'", "blob:", "https://cdn.jsdelivr.net", "https://tessdata.projectnaptha.com"],
+                "img-src": ["'self'", "data:", "blob:", "https:"],
+                "upgrade-insecure-requests": null
+            }
+        },
         crossOriginResourcePolicy: { policy: "cross-origin" }
     })
 );
@@ -92,6 +101,9 @@ app.use("/api/reservations", reservationRoutes);
 app.use("/api/orders", orderRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api", utilityRoutes);
+
+// Serve only compiled marketplace assets, never repository files.
+app.use(express.static(require("path").join(__dirname, "frontend", "dist")));
 
 // Home route
 app.get("/", (req, res) => {

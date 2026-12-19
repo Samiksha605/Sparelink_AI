@@ -6,7 +6,7 @@ const { SENSOR_SPEC_KEYS } = require("../config/constants");
  * When AI_SERVICE_URL is not configured or unreachable, callers receive an explicit 503/502/504 error.
  */
 const AI_CONTRACT = Object.freeze({
-    envVars: ["AI_SERVICE_URL", "AI_API_KEY (optional)", "AI_IDENTIFY_PATH (optional, default /identify)", "AI_TIMEOUT_MS (optional, default 15000)"],
+    envVars: ["AI_SERVICE_URL", "AI_API_KEY (optional)", "AI_IDENTIFY_PATH (optional, default /api/image-search)", "AI_TIMEOUT_MS (optional, default 15000)"],
     request: {
         method: "POST",
         contentType: "multipart/form-data",
@@ -26,7 +26,7 @@ const AI_CONTRACT = Object.freeze({
 
 const getAiConfig = () => {
     const baseUrl = (process.env.AI_SERVICE_URL || "").trim().replace(/\/+$/, "");
-    const identifyPath = (process.env.AI_IDENTIFY_PATH || "/identify").trim();
+    const identifyPath = (process.env.AI_IDENTIFY_PATH || "/api/image-search").trim();
     const timeoutRaw = Number(process.env.AI_TIMEOUT_MS);
     const timeoutMs = Number.isInteger(timeoutRaw) && timeoutRaw >= 1000 ? timeoutRaw : 15000;
     const apiKey = (process.env.AI_API_KEY || "").trim();
