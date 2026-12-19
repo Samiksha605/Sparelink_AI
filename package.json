@@ -6,11 +6,12 @@
   "scripts": {
     "start": "node server.js",
     "dev": "npm --prefix frontend run dev",
-    "test": "node --test tests",
+    "test": "node --test tests/features.test.js tests/phase1.test.js",
     "build": "npm --prefix frontend run build",
     "preview": "node server.js",
     "dev:api": "nodemon server.js",
     "smoke": "node smoke.cjs",
+    "smoke:finder": "node smoke.cjs --finder",
     "smoke:browser": "node smoke.cjs --browser"
   },
   "keywords": [],

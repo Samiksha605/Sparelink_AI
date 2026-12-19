@@ -1,6 +1,5 @@
-import { api } from "../services/api"
+import PartFinder from "../components/PartFinder"
 import { useState } from "react";
-import { createWorker } from "tesseract.js";
 import {
   ArrowRight,
   Camera,
@@ -10,7 +9,6 @@ import {
   Factory,
   Search,
   X,
-  UploadCloud,
   CheckCircle2,
   Zap,
   Settings,
@@ -35,62 +33,6 @@ export default function Home({ onSOS, parts, refresh, canReserve, login }) {
   const selectedProduct = parts.find(p => p.id === selection?.id);
   const [reservationPart, setReservationPart] = useState(null);
   const [showImageSearch, setShowImageSearch] = useState(false);
-  const [uploadedImage, setUploadedImage] = useState(null);
-  const [imageError, setImageError] = useState("");
-  const [scanning, setScanning] = useState(false);
-  const [scanProgress, setScanProgress] = useState("");
-  const [extractedText, setExtractedText] = useState("");
-  const [scanDone, setScanDone] = useState(false);
-
-  const normalizeLabel = value => String(value ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-  const labelText = normalizeLabel(extractedText);
-  const labelMatches = parts.filter(part => {
-    const model = normalizeLabel(part.partNumber);
-    return model.length >= 4 && labelText.includes(model);
-  });
-
-  const [prediction, predict] = useState("")
-  async function identify(){
-    setScanning(true)
-    setImageError("")
-    setScanProgress("Classifying image...")
-    try {
-      const form=new FormData()
-      form.append("image",await (await fetch(uploadedImage)).blob(),"part.jpg")
-      const {extraction}=await api("/ai/identify",form)
-      predict(extraction.identifiedPart || extraction.partNumber || "No label returned")
-    } catch(e){setImageError(e.message)}
-    finally{setScanning(false)}
-  }
-  async function scanImage() {
-    if (!uploadedImage || scanning) return;
-    setScanning(true);
-    setImageError("");
-    setExtractedText("");
-    setScanDone(false);
-    setScanProgress("Loading OCR engine...");
-    let worker;
-    try {
-      worker = await createWorker("eng", 1, {
-        logger: message => {
-          if (message.status === "recognizing text") {
-            setScanProgress(`Reading label... ${Math.round(message.progress * 100)}%`);
-          }
-        }
-      });
-      const { data } = await worker.recognize(uploadedImage);
-      setExtractedText(data.text.trim());
-      setScanDone(true);
-      if (!data.text.trim()) setImageError("No readable text found. Try a clearer label photo or enter the model manually.");
-    } catch {
-      setImageError("OCR could not complete. Check your internet connection and try again, or enter the model manually.");
-      setScanDone(true);
-    } finally {
-      try { if (worker) await worker.terminate(); } finally { setScanning(false); }
-    }
-  }
-
-
   const compatibleParts = selectedProduct
   ? findCompatibleParts(selectedProduct, parts)
   : [];
@@ -138,36 +80,6 @@ export default function Home({ onSOS, parts, refresh, canReserve, login }) {
     setSelectedCategory(category);
     setQuery("");
     scrollToProducts();
-  }
-
-  function handleImageUpload(event) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (scanning) return;
-
-    if (!file) return;
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setImageError("Please select a JPEG, PNG or WEBP image.");
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError("Image must be smaller than 5 MB.");
-      return;
-    }
-
-    setImageError("");
-    setExtractedText("");
-    setScanDone(false);
-    setUploadedImage(null);
-
-    const reader = new FileReader();
-
-    predict("")
-    reader.onload = () => setUploadedImage(reader.result);
-    reader.onerror = () => setImageError("Unable to read the image.");
-    reader.readAsDataURL(file);
   }
 
   const suppliers = [
@@ -248,15 +160,6 @@ export default function Home({ onSOS, parts, refresh, canReserve, login }) {
               size={210}
               strokeWidth={0.8}
               className="text-blue-400/70"
-            />
-
-            <img
-              src="/images/hero-parts.png"
-              alt="Industrial spare parts"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-              className="absolute inset-0 h-full w-full object-contain"
             />
 
             <div className="absolute bottom-0 right-0 rounded-xl border border-slate-600 bg-slate-800 p-4 shadow-xl">
@@ -829,145 +732,10 @@ export default function Home({ onSOS, parts, refresh, canReserve, login }) {
         </div>
       )}
 
-      {/* AI image search modal */}
-      {showImageSearch && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="AI image search"
-          className="fixed inset-0 z-100 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-7 shadow-2xl">
-
-            <div className="flex items-center justify-between">
-
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
-                  <Camera />
-                </div>
-
-                <h2 className="text-2xl font-extrabold">
-                  AI Part Finder
-                </h2>
-              </div>
-
-              <button
-                aria-label="Close image search"
-                disabled={scanning}
-                onClick={() => setShowImageSearch(false)}
-                className="rounded-lg p-2 hover:bg-slate-100"
-              >
-                <X />
-              </button>
-
-            </div>
-
-            <p className="mt-4 text-sm leading-relaxed text-slate-500">
-              Upload a clear photograph of the model number or manufacturer label. OCR reads printed text and searches marketplace inventory.
-            </p>
-
-            <label className="mt-6 flex cursor-pointer flex-col items-center rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-8 text-center hover:bg-blue-50">
-
-              {uploadedImage ? (
-                <img
-                  src={uploadedImage}
-                  alt="Uploaded spare part preview"
-                  className="max-h-52 rounded-lg object-contain"
-                />
-              ) : (
-                <>
-                  <UploadCloud
-                    size={45}
-                    className="text-blue-500"
-                  />
-
-                  <p className="mt-4 font-semibold">
-                    Click to upload a photograph
-                  </p>
-
-                  <p className="mt-2 text-xs text-slate-500">
-                    JPEG, PNG or WEBP · Maximum 5 MB
-                  </p>
-                </>
-              )}
-
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={scanning}
-                onChange={handleImageUpload}
-                className="sr-only"
-              />
-
-            </label>
-
-            {imageError && (
-              <p className="mt-3 text-sm text-red-600">
-                {imageError}
-              </p>
-            )}
-
-            {uploadedImage && sessionStorage.token && <>
-              <button className="p-3 text-blue-800" disabled={scanning} onClick={identify}>Send to AI classifier</button>
-              {prediction && <p>Suggested category: {prediction} <button className="underline" onClick={()=>{handleSearch(prediction);setShowImageSearch(false)}}>Search inventory</button></p>}
-            </>}
-            {uploadedImage && (
-              <button
-                disabled={scanning}
-                onClick={() => { setUploadedImage(null); setExtractedText(""); setScanDone(false); setImageError(""); }}
-                className="mt-3 text-sm font-medium text-red-600"
-              >
-                Remove image
-              </button>
-            )}
-
-            <button
-              disabled={!uploadedImage || scanning}
-              onClick={scanImage}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 py-3.5 font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <Search size={19} />
-              {scanning ? scanProgress : "Scan Label & Find Parts"}
-            </button>
-
-            <label className="mt-5 block text-sm font-semibold text-slate-700">
-              Extracted text / manual model entry
-              <textarea
-                value={extractedText}
-                disabled={scanning}
-                onChange={event => { setExtractedText(event.target.value); setScanDone(true); }}
-                placeholder="Enter or correct the model number here"
-                rows={3}
-                className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm font-normal"
-              />
-            </label>
-
-            {scanDone && !scanning && (
-              <section className="mt-5 space-y-3" aria-live="polite">
-                <h3 className="font-bold">Potential model matches ({labelMatches.length})</h3>
-                {labelMatches.map(part => (
-                  <div key={part.id} className="rounded-xl border border-slate-200 p-4">
-                    <p className="font-bold">{part.name}</p>
-                    <p className="text-sm text-slate-500">{part.brand} · {part.partNumber}</p>
-                    <p className="mt-2 text-sm">₹{part.price.toLocaleString("en-IN")} · {part.quantity} units listed</p>
-                    <button onClick={() => { setShowImageSearch(false); setSelectedProduct(part); }} className="mt-3 rounded-lg bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-600">View Details</button>
-                  </div>
-                ))}
-                {!labelMatches.length && (
-                  <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-800">
-                    No matching model found. Correct the text, search manually, or raise an emergency request.
-                    <button onClick={() => { setShowImageSearch(false); onSOS(extractedText.trim()); }} className="mt-3 block rounded-lg bg-red-600 px-4 py-2 font-semibold text-white">Raise Emergency SOS</button>
-                  </div>
-                )}
-              </section>
-            )}
-            <p className="mt-3 text-center text-xs text-slate-500">
-              OCR-based label search against marketplace inventory. Verify model, brand, specifications and physical stock. First scan may require internet to load OCR resources.
-            </p>
-
-          </div>
-        </div>
-      )}
+      {showImageSearch && <PartFinder parts={parts}
+        onClose={()=>setShowImageSearch(false)}
+        onSelect={part=>{setShowImageSearch(false);setSelectedProduct(part)}}
+        onSOS={term=>{setShowImageSearch(false);onSOS(term)}} />}
 
       {reservationPart && (
         <ReservationModal

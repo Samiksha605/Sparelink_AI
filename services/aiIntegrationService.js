@@ -1,3 +1,4 @@
+const {inventoryTerm} = require("./partSamples");
 const { SENSOR_SPEC_KEYS } = require("../config/constants");
 
 /**
@@ -106,6 +107,14 @@ const identifyPartFromImage = async ({ buffer, mimeType, fileName }) => {
         throw parseErr;
     }
 
+    if (typeof payload?.identifiedPart === "string") {
+        // Member 3's /api/image-search reports confidence as a percentage.
+        return {
+            ...payload,
+            inventoryTerm: inventoryTerm(payload.identifiedPart),
+            confidence: Number.isFinite(payload.confidence) ? payload.confidence / 100 : null
+        };
+    }
     return payload;
 };
 

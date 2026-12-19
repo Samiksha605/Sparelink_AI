@@ -71,6 +71,22 @@ async function main(){
   }
   console.log("Bulk preview and commit OK")
   await call("parts",seller,{category:"Industrial Sensors",industrialArea,name:"Second sensor",brand:"Test",partNumber:"SEN420",quantity:4,price:500,location:industrialArea,specifications:{type:"Inductive"}})
+  if(process.argv.includes("--classifier")){
+   assert.ok(process.env.AI_SERVICE_URL && ["127.0.0.1","localhost"].includes(new URL(process.env.AI_SERVICE_URL).hostname))
+   const {samples}=await call("ai/samples")
+   for(const sample of samples){
+    const response=await fetch(origin+sample.url)
+    assert.ok(response.ok)
+    const image=await response.blob()
+    const form=new FormData()
+    form.append("image",image,image.type==="image/png"?"sample.png":"sample.webp")
+    const {extraction}=await call("ai/identify",buyer,form)
+    assert.ok(extraction.identifiedPart && extraction.inventoryTerm)
+    assert.ok(Number.isFinite(extraction.confidence) && extraction.confidence>=0 && extraction.confidence<=1)
+    console.log(sample.label,"=>",extraction.identifiedPart,"=>",extraction.inventoryTerm)
+   }
+  }
+  if(process.argv.includes("--finder")) await require("./finder-check.cjs")(origin,password)
   if(process.argv.includes("--browser")) await require("./browser-check.cjs")(origin,password)
  }finally{
   server?.close()

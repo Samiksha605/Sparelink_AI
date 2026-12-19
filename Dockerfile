@@ -10,6 +10,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && mkdir -p uploads && chown node:node uploads
 COPY app.js server.js ./
+COPY images/ images/
 COPY config/ config/
 COPY controllers/ controllers/
 COPY middleware/ middleware/
