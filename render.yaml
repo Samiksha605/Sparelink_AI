@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: sparelink-marketplace
+    runtime: node
+    branch: integration/frontend
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm ci --prefix frontend --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.x"
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false

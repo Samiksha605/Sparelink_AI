@@ -19,6 +19,8 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const utilityRoutes = require("./routes/utilityRoutes");
 
 const app = express();
+// Render terminates TLS at its reverse proxy. Rate-limit by client IP.
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
 const env = getEnvConfig();
 
 // Security headers
